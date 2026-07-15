@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Database, InjectDb } from 'src/data/database/drizzle.provider';
 import { incidents, incidentsToStations } from 'src/data/shared/schema';
 
@@ -21,9 +21,13 @@ export class IncidentsRepository {
   }
 
   async create(keyword: string, adress: string) {
+    const alarmTime = new Date()
+      .toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' })
+      .replace('T', ' ');
+
     return this.database.insert(incidents).values({
       keyword,
-      alarmTime: sql`datetime('now', 'localtime')`,
+      alarmTime,
       adress,
     });
   }
