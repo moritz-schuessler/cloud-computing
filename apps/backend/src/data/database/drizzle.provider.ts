@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createClient } from '@libsql/client';
-import { drizzle, LibSQLDatabase } from 'drizzle-orm/libsql';
+import postgres from 'postgres';
+import { drizzle, PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 import * as schema from 'src/data/shared/schema';
 
@@ -12,9 +12,8 @@ export const InjectDb = () => Inject(DRIZZLE_PROVIDER);
 const drizzleProvider = {
   provide: DRIZZLE_PROVIDER,
   useFactory: (configService: ConfigService) => {
-    const client = createClient({
-      url: configService.getOrThrow('DATABASE_URL'),
-      concurrency: 20,
+    const client = postgres(configService.getOrThrow('DATABASE_URL'), {
+      max: 20,
     });
 
     return drizzle(client, { schema });
@@ -22,7 +21,7 @@ const drizzleProvider = {
   inject: [ConfigService],
 };
 
-type Database = LibSQLDatabase<typeof schema>;
+type Database = PostgresJsDatabase<typeof schema>;
 
 export { drizzleProvider };
 export { type Database };

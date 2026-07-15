@@ -1,4 +1,5 @@
-import { drizzle } from 'drizzle-orm/libsql';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
 import { fakerDE as faker } from '@faker-js/faker';
 
 import * as schema from 'src/data/shared/schema';
@@ -14,7 +15,8 @@ import {
 } from 'src/data/shared/schema';
 import seedQualifications from './seeding/qualifications';
 
-const db = drizzle(process.env.DATABASE_URL!, { schema });
+const client = postgres(process.env.DATABASE_URL!);
+const db = drizzle(client, { schema });
 
 async function main() {
   await db.delete(schema.incidentsToStations);
@@ -255,7 +257,7 @@ async function main() {
     )
     .returning();
 
-  await seedQualifications();
+  await seedQualifications(db);
 }
 
-void main();
+void main().finally(() => client.end());

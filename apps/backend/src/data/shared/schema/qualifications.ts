@@ -1,8 +1,8 @@
-import { primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 import { firefighters } from './firefighters';
 import { InferSelectModel, relations } from 'drizzle-orm';
 
-const qualifications = sqliteTable('qualifications', {
+const qualifications = pgTable('qualifications', {
   id: text('id')
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
@@ -24,7 +24,7 @@ const qualificationsRelations = relations(qualifications, ({ many }) => ({
   qualificationToFirefighter: many(qualificationToFirefighter),
 }));
 
-const qualificationToFirefighter = sqliteTable(
+const qualificationToFirefighter = pgTable(
   'qualificationToFirefighter',
   {
     qualificationId: text('qualification_id')

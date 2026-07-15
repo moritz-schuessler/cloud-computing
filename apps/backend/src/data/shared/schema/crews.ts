@@ -1,13 +1,13 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { boolean, pgTable, text } from 'drizzle-orm/pg-core';
 import { firetrucks } from './firetrucks';
 import { firefighters } from './firefighters';
 import { InferSelectModel, relations } from 'drizzle-orm';
 
-const crews = sqliteTable('crews', {
+const crews = pgTable('crews', {
   id: text('id')
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  isLocked: integer('is_locked', { mode: 'boolean' }),
+  isLocked: boolean('is_locked'),
   firetruckId: text('firetruck_id').notNull(),
 });
 

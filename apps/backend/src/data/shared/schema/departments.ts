@@ -1,8 +1,8 @@
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { pgTable, text } from 'drizzle-orm/pg-core';
 import { InferSelectModel, relations } from 'drizzle-orm';
 import { stations } from './stations';
 
-const departments = sqliteTable('departments', {
+const departments = pgTable('departments', {
   id: text('id')
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),

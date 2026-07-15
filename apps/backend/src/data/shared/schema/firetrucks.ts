@@ -1,10 +1,10 @@
 import { InferSelectModel, relations } from 'drizzle-orm';
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { stations } from './stations';
 import { incidents } from './incidents';
 import { crews } from './crews';
 
-const firetrucks = sqliteTable('firetrucks', {
+const firetrucks = pgTable('firetrucks', {
   id: text('id')
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),

@@ -1,11 +1,9 @@
-import { drizzle } from 'drizzle-orm/libsql';
+import { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 import * as schema from 'src/data/shared/schema';
 import { qualifications } from 'src/data/shared/schema';
 
-const seedQualifications = async () => {
-  const db = drizzle(process.env.DATABASE_URL!, { schema: schema });
-
+const seedQualifications = async (db: PostgresJsDatabase<typeof schema>) => {
   await db.insert(qualifications).values([
     { type: 'Lehrgang', name: 'Grundlehrgang' },
     { type: 'Lehrgang', name: 'Truppführer' },
