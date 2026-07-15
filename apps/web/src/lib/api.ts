@@ -1,8 +1,20 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+function getApiBase(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+
+  // Static export disables Next.js rewrites — talk to the backend directly in dev.
+  if (process.env.NODE_ENV === "development") {
+    return "http://localhost:3001";
+  }
+
+  return "";
+}
 
 function apiUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  return API_BASE ? `${API_BASE}${normalized}` : normalized;
+  const base = getApiBase();
+  return base ? `${base}${normalized}` : normalized;
 }
 
 async function apiFetch(path: string, init?: RequestInit): Promise<Response> {

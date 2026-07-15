@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const backendUrl = process.env.BACKEND_URL || "http://localhost:3001";
+const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
-  output: "export",
+  ...(isProd ? { output: "export" as const } : {}),
   async rewrites() {
     return [
       {

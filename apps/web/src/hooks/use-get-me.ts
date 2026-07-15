@@ -15,6 +15,7 @@ const useGetMe = () => {
   const response = useQuery<MeResponse>({
     queryKey: ["me"],
     queryFn: getMe,
+    retry: false,
   });
 
   if (response.data) {
