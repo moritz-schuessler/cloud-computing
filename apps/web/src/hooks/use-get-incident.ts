@@ -1,4 +1,5 @@
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 import { IncidentDetails } from "@alarm-monitor/shared/src";
 
 import { getMe } from "./use-get-me";
@@ -40,7 +41,7 @@ const queryFn = async (queryClient: QueryClient) => {
 };
 
 const getIncident = async (incidentId: string) => {
-  const response = await fetch(`/api/backend/incidents/${incidentId!}`);
+  const response = await apiFetch(`/api/incidents/${incidentId!}`);
   return (await response.json()) as IncidentDetails;
 };
 

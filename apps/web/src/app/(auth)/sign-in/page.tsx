@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -8,84 +10,77 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getBaseUrl } from "@/lib/url-helper";
-import { StationDetails } from "@alarm-monitor/shared/src";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import useGetStations from "@/hooks/stations/use-get-stations";
+import { apiFetch } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
 
-export const dynamic = "force-dynamic";
+const SignInPage = () => {
+  const router = useRouter();
+  const { data: stations } = useGetStations();
+  const [radioIdentification, setRadioIdentification] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-const SelectUserPage = async () => {
-  const signInAction = async (formData: FormData) => {
-    "use server";
-    const radioIdentification = formData.get("radioIdentification") as string;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-    const cookieStore = await cookies();
-
-    const response = await fetch(`${getBaseUrl()}/api/backend/auth`, {
-      method: "POST",
-      body: JSON.stringify({ radioIdentification }),
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (!response.ok) {
+    if (!radioIdentification) {
       return;
     }
 
-    const { access_token } = await response.json();
+    setIsSubmitting(true);
 
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    try {
+      const response = await apiFetch("/api/auth", {
+        method: "POST",
+        body: JSON.stringify({ radioIdentification }),
+      });
 
-    cookieStore.set("session", access_token, {
-      httpOnly: true,
-      secure: false,
-      expires: expiresAt,
-      sameSite: "lax",
-      path: "/",
-      domain: process.env.COOKIE_DOMAIN,
-    });
+      if (!response.ok) {
+        return;
+      }
 
-    redirect("/incident");
+      router.replace("/incident");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
-
-  const reponse = await fetch(`${getBaseUrl()}/api/backend/stations`);
-  const stations = (await reponse.json()) as StationDetails[];
 
   return (
     <main className="flex justify-center items-center w-dvw h-dvh">
       <form
-        action={signInAction}
+        onSubmit={handleSubmit}
         className="flex gap-4 justify-center w-full p-4"
       >
-        <Select name="radioIdentification">
+        <Select
+          value={radioIdentification}
+          onValueChange={setRadioIdentification}
+        >
           <SelectTrigger className="max-w-full w-[40ch]">
             <SelectValue placeholder="Feuerwehrauto" />
           </SelectTrigger>
           <SelectContent>
-            {stations &&
-              stations.map((station) => {
-                return (
-                  <SelectGroup key={station!.id}>
-                    <SelectLabel>{station!.name}</SelectLabel>
-                    {station!.firetrucks.map((firetruck) => {
-                      return (
-                        <SelectItem
-                          value={firetruck.radioIdentification}
-                          key={firetruck.id}
-                        >
-                          {firetruck.radioIdentification}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectGroup>
-                );
-              })}
+            {stations?.map((station) => (
+              <SelectGroup key={station.id}>
+                <SelectLabel>{station.name}</SelectLabel>
+                {station.firetrucks.map((firetruck) => (
+                  <SelectItem
+                    value={firetruck.radioIdentification}
+                    key={firetruck.id}
+                  >
+                    {firetruck.radioIdentification}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            ))}
           </SelectContent>
         </Select>
-        <Button type="submit">Sign in</Button>
+        <Button type="submit" disabled={!radioIdentification || isSubmitting}>
+          Sign in
+        </Button>
       </form>
     </main>
   );
 };
 
-export default SelectUserPage;
+export default SignInPage;

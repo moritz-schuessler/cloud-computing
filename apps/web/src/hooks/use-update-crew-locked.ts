@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 const useUpdateCrewLocked = () => {
   const queryClient = useQueryClient();
@@ -11,14 +12,13 @@ const useUpdateCrewLocked = () => {
       firetruckId: string;
       locked: boolean;
     }) => {
-      const response = await fetch(
-        `/api/backend/firetrucks/${firetruckId}/crew`,
+      const response = await apiFetch(
+        `/api/firetrucks/${firetruckId}/crew`,
         {
           method: "PATCH",
           body: JSON.stringify({
             locked: locked,
           }),
-          headers: { "Content-Type": "application/json" },
         },
       );
 

@@ -1,13 +1,14 @@
 import type { NextConfig } from "next";
 
-const URL = process.env.BACKEND_URL || "http://localhost:3001";
+const backendUrl = process.env.BACKEND_URL || "http://localhost:3001";
 
 const nextConfig: NextConfig = {
+  output: "export",
   async rewrites() {
     return [
       {
-        source: "/api/backend/:path*",
-        destination: `${URL}/api/:path*`,
+        source: "/api/:path*",
+        destination: `${backendUrl}/api/:path*`,
       },
     ];
   },

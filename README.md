@@ -24,7 +24,7 @@ Turn the thesis prototype into a deployable, scalable cloud app for the Cloud-Co
 
 | Service | Role |
 |---------|------|
-| **web** | Next.js frontend |
+| **web** | Next.js frontend (static export → S3/CloudFront in production) |
 | **backend** | NestJS API + MQTT consumer |
 | **mqtt-broker** | Mosquitto message broker |
 | **postgres** | Application database |
@@ -108,7 +108,9 @@ pnpm db:seed
 pnpm dev
 ```
 
-This runs NestJS on port `3001` and Next.js on port `3000`.
+This runs NestJS on port `3001` and Next.js on port `3000`. API calls use `/api/*`; in dev, Next.js rewrites those requests to `BACKEND_URL`.
+
+For Docker Compose or other split-origin setups, set `NEXT_PUBLIC_API_URL=http://localhost:3001` so the static frontend talks to the backend directly (CORS is enabled on the API).
 
 ### 5. BLE scanner (on the host)
 
@@ -147,7 +149,8 @@ cp .env.mock.example .env.mock   # only for mock scanner
 | Variable | Description |
 |----------|-------------|
 | **WEB_URL** | URL where the Next.js frontend is served |
-| **BACKEND_URL** | NestJS backend URL (used by Next.js rewrites; default `http://localhost:3001`) |
+| **BACKEND_URL** | NestJS URL for Next.js dev rewrites (default `http://localhost:3001`) |
+| **NEXT_PUBLIC_API_URL** | Optional browser-visible API base URL when frontend and backend run on different origins (e.g. Docker Compose web build) |
 | **COOKIE_DOMAIN** | Cookie domain for auth |
 | **AUTH_SECRET** | Secret for JWT/sessions |
 | **DATABASE_URL** | Postgres connection string, e.g. `postgres://postgres:postgres@localhost:5432/alarm_monitor` |

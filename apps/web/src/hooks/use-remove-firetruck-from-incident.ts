@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 const useRemoveFiretruckFromIncident = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({ firetruckId }: { firetruckId: string }) => {
-      const response = await fetch(
-        `/api/backend/firetrucks/${firetruckId}/incident`,
+      const response = await apiFetch(
+        `/api/firetrucks/${firetruckId}/incident`,
         {
           method: "DELETE",
-          headers: { "Content-Type": "application/json" },
         },
       );
 

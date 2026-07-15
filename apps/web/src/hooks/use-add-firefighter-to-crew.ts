@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 const useAddFirefighterToCrew = () => {
   const queryClient = useQueryClient();
@@ -11,14 +12,13 @@ const useAddFirefighterToCrew = () => {
       firetruckId: string;
       firefighterId: string;
     }) => {
-      const response = await fetch(
-        `/api/backend/firetrucks/${firetruckId}/firefighter`,
+      const response = await apiFetch(
+        `/api/firetrucks/${firetruckId}/firefighter`,
         {
           method: "POST",
           body: JSON.stringify({
             firefighterId: firefighterId,
           }),
-          headers: { "Content-Type": "application/json" },
         },
       );
       if (!response.ok) {

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 const useCreateIncident = () => {
   const queryClient = useQueryClient();
@@ -11,9 +12,8 @@ const useCreateIncident = () => {
       keyword: string;
       adress: string;
     }) => {
-      const response = await fetch(`/api/backend/incidents`, {
+      const response = await apiFetch(`/api/incidents`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           keyword,
           adress,

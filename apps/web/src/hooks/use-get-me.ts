@@ -3,6 +3,7 @@ import {
   StationWithFirefighters,
 } from "@alarm-monitor/shared/src";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 interface MeResponse {
   firetruck: FiretruckEntity;
@@ -29,7 +30,10 @@ const useGetMe = () => {
 };
 
 const getMe = async () => {
-  const response = await fetch("/api/backend/me");
+  const response = await apiFetch("/api/me");
+  if (!response.ok) {
+    throw new Error("Unauthorized");
+  }
   return (await response.json()) as MeResponse;
 };
 

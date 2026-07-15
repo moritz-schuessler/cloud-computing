@@ -1,5 +1,6 @@
 import { FiretruckDetails, IncidentDetails } from "@alarm-monitor/shared/src";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 
 const useGetFiretruck = (firetruckId: string) => {
   const queryClient = useQueryClient();
@@ -37,7 +38,7 @@ const queryFn = async (firetruckId: string, queryClient: QueryClient) => {
 };
 
 const getFiretruck = async (firetruckId: string) => {
-  const response = await fetch(`/api/backend/firetrucks/${firetruckId!}`);
+  const response = await apiFetch(`/api/firetrucks/${firetruckId!}`);
   return (await response.json()) as FiretruckDetails;
 };
 

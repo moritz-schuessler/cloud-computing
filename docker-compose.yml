@@ -38,6 +38,8 @@ services:
         condition: service_started
     environment:
       PORT: 3001
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-localhost}
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-alarm_monitor}
       MQTT_BROKER: mqtt://mqtt-broker:1883
       AUTH_SECRET: ${AUTH_SECRET:-3gXH1xA4mHhwuTYFsf7c8gqSE3OcJyr2JSWC7CsVaS4=}
@@ -51,7 +53,7 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        BACKEND_URL: http://backend:3001
+        NEXT_PUBLIC_API_URL: http://localhost:3001
     depends_on:
       - backend
     ports:
