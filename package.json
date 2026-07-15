@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@9.12.1",
   "scripts": {
-    "mqtt:broker": "dotenv -e .env.local -- docker compose up -d",
+    "mqtt:broker": "dotenv -e .env.local -- docker compose up -d postgres mqtt-broker",
     "mqtt:broker:stop": "docker compose down",
     "dev:web": "dotenv -e .env.local -- pnpm run --filter @alarm-monitor/web dev",
     "dev:backend": "dotenv -e .env.local -- pnpm run --filter @alarm-monitor/backend start:dev",
