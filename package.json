@@ -1,6 +1,7 @@
 {
   "name": "alarm-monitor",
   "private": true,
+  "packageManager": "pnpm@9.12.1",
   "scripts": {
     "mqtt:broker": "dotenv -e .env.local -- docker compose up -d",
     "mqtt:broker:stop": "docker compose down",

@@ -13,6 +13,8 @@ import { StationDetails } from "@alarm-monitor/shared/src";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 const SelectUserPage = async () => {
   const signInAction = async (formData: FormData) => {
     "use server";
