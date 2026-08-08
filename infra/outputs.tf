@@ -59,3 +59,11 @@ output "postgres_private_ip" {
 output "mqtt_private_ip" {
   value = module.data.mqtt_private_ip
 }
+
+output "alb_dns_name" {
+  value = module.compute.alb_dns_name
+}
+
+output "ecr_repository_url" {
+  value = module.compute.ecr_repository_url
+}
