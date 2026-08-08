@@ -11,6 +11,9 @@ import (
 type Config struct {
 	MQTTBroker        string
 	MQTTRadioID       string
+	MQTTCAFile        string
+	MQTTCertFile      string
+	MQTTKeyFile       string
 	DebounceDur       time.Duration
 	LeaveTimeout      time.Duration
 	FlushInterval     time.Duration
@@ -22,6 +25,9 @@ func Load() Config {
 	return Config{
 		MQTTBroker:        getEnv("MQTT_BROKER", "tcp://localhost:1883"),
 		MQTTRadioID:       getEnv("MQTT_RADIO_ID", "Mustergemeinde 1-44-1"),
+		MQTTCAFile:        getEnv("MQTT_CA_FILE", ""),
+		MQTTCertFile:      getEnv("MQTT_CERT_FILE", ""),
+		MQTTKeyFile:       getEnv("MQTT_KEY_FILE", ""),
 		DebounceDur:       getEnvDuration("DEBOUNCE_DURATION", 3*time.Second),
 		LeaveTimeout:      getEnvDuration("LEAVE_TIMEOUT", 5*time.Second),
 		FlushInterval:     getEnvDuration("FLUSH_INTERVAL", 5*time.Second),

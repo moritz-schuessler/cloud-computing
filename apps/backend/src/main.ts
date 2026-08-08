@@ -1,7 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as cookieParser from 'cookie-parser';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { MicroserviceOptions } from '@nestjs/microservices';
+import { buildMqttOptions } from './mqtt/mqtt-options';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -14,10 +15,7 @@ async function bootstrap() {
   app.use(cookieParser());
   app.setGlobalPrefix('api');
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.MQTT,
-    options: { url: process.env.MQTT_BROKER },
-  });
+  app.connectMicroservice<MicroserviceOptions>(buildMqttOptions());
 
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3001);

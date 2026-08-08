@@ -17,7 +17,13 @@ import (
 func main() {
 	cfg := config.Load()
 
-	publisher := mqtt.NewPublisher(cfg.MQTTBroker, cfg.MQTTRadioID)
+	publisher := mqtt.NewPublisher(mqtt.Options{
+		Broker:   cfg.MQTTBroker,
+		RadioID:  cfg.MQTTRadioID,
+		CAFile:   cfg.MQTTCAFile,
+		CertFile: cfg.MQTTCertFile,
+		KeyFile:  cfg.MQTTKeyFile,
+	})
 	defer publisher.Close()
 
 	manager := state.NewStateManager(cfg.DebounceDur, cfg.LeaveTimeout, cfg.DistanceThreshold)
