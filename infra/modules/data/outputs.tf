@@ -1,5 +1,5 @@
-output "postgres_private_ip" {
-  value = aws_instance.postgres.private_ip
+output "postgres_host" {
+  value = aws_db_instance.postgres.address
 }
 
 output "mqtt_private_ip" {

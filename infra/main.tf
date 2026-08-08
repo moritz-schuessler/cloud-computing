@@ -27,7 +27,7 @@ module "data" {
 
   project_name               = local.project_name
   environment                = local.environment
-  subnet_id                  = module.network.public_subnet_ids[0]
+  subnet_ids                 = module.network.public_subnet_ids
   postgres_security_group_id = module.network.security_group_postgres_id
   mqtt_security_group_id     = module.network.security_group_mqtt_id
   postgres_password          = var.postgres_password
@@ -47,7 +47,7 @@ module "compute" {
   app_instance_count        = var.app_instance_count
   auth_secret               = var.auth_secret
   postgres_password         = var.postgres_password
-  postgres_host             = module.data.postgres_private_ip
+  postgres_host             = module.data.postgres_host
   mqtt_host                 = module.data.mqtt_private_ip
   web_url                   = module.web.cloudfront_domain
 }
