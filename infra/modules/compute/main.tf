@@ -163,6 +163,7 @@ resource "aws_instance" "backend" {
     postgres_host             = var.postgres_host
     mqtt_host                 = var.mqtt_host
     web_url                   = var.web_url
+    seed_on_create            = count.index == 0
   })
 
   user_data_replace_on_change = true

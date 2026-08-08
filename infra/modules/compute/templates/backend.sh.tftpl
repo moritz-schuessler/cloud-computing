@@ -20,7 +20,7 @@ chmod 600 /opt/backend/env
 cat > /opt/backend/start.sh <<'SCRIPT'
 #!/bin/bash
 set -euo pipefail
-exec >> /var/log/alarm-monitor-backend.log 2>&1
+exec > >(tee -a /var/log/alarm-monitor-backend.log /dev/console) 2>&1
 echo "=== start $(date -Is) ==="
 
 wait_for_port() {
@@ -61,6 +61,25 @@ docker run -d --name backend --restart unless-stopped \
   -p 3001:3001 \
   "$IMAGE" \
   sh -c "pnpm --filter @alarm-monitor/backend db:push && pnpm --filter @alarm-monitor/backend start:prod"
+
+if [ "${seed_on_create}" = "true" ]; then
+  api_ok=0
+  for _ in $(seq 1 60); do
+    if curl -sf -m 5 -o /tmp/stations.json http://127.0.0.1:3001/api/stations; then
+      api_ok=1
+      break
+    fi
+    sleep 5
+  done
+  echo "seed: api_ok=$api_ok payload=$(cat /tmp/stations.json 2>/dev/null)"
+  if [ "$api_ok" = "1" ] && [ "$(cat /tmp/stations.json)" = "[]" ]; then
+    echo "seed: empty database, seeding"
+    docker exec -w /app/apps/backend backend node dist/src/data/database/seeding.js 2>&1 || echo "seed: FAILED rc=$?"
+    echo "seed: done"
+  else
+    echo "seed: skipped"
+  fi
+fi
 
 sleep 20
 docker ps -a
