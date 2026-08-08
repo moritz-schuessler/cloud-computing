@@ -9,9 +9,10 @@ data "aws_caller_identity" "current" {}
 module "web" {
   source = "./modules/web"
 
-  project_name = local.project_name
-  environment  = local.environment
-  account_id   = data.aws_caller_identity.current.account_id
+  project_name    = local.project_name
+  environment     = local.environment
+  account_id      = data.aws_caller_identity.current.account_id
+  alb_domain_name = module.compute.alb_dns_name
 }
 
 module "network" {
