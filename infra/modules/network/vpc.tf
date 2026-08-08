@@ -1,3 +1,11 @@
+variable "project_name" {
+  type = string
+}
+
+variable "environment" {
+  type = string
+}
+
 locals {
   vpc_cidr = "10.0.0.0/16"
 }
@@ -12,7 +20,7 @@ resource "aws_vpc" "main" {
   enable_dns_support   = true
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-vpc"
+    Name = "${var.project_name}-${var.environment}-vpc"
   }
 }
 
@@ -20,7 +28,7 @@ resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-igw"
+    Name = "${var.project_name}-${var.environment}-igw"
   }
 }
 
@@ -33,7 +41,7 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-public-${count.index + 1}"
+    Name = "${var.project_name}-${var.environment}-public-${count.index + 1}"
   }
 }
 
@@ -46,7 +54,7 @@ resource "aws_route_table" "public" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-public-rt"
+    Name = "${var.project_name}-${var.environment}-public-rt"
   }
 }
 

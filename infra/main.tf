@@ -5,3 +5,98 @@ locals {
 }
 
 data "aws_caller_identity" "current" {}
+
+module "web" {
+  source = "./modules/web"
+
+  project_name = local.project_name
+  environment  = local.environment
+  account_id   = data.aws_caller_identity.current.account_id
+}
+
+module "network" {
+  source = "./modules/network"
+
+  project_name = local.project_name
+  environment  = local.environment
+}
+
+moved {
+  from = aws_s3_bucket.web
+  to   = module.web.aws_s3_bucket.web
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.web
+  to   = module.web.aws_s3_bucket_public_access_block.web
+}
+
+moved {
+  from = aws_cloudfront_origin_access_control.web
+  to   = module.web.aws_cloudfront_origin_access_control.web
+}
+
+moved {
+  from = aws_cloudfront_distribution.web
+  to   = module.web.aws_cloudfront_distribution.web
+}
+
+moved {
+  from = aws_s3_bucket_policy.web
+  to   = module.web.aws_s3_bucket_policy.web
+}
+
+moved {
+  from = aws_vpc.main
+  to   = module.network.aws_vpc.main
+}
+
+moved {
+  from = aws_internet_gateway.main
+  to   = module.network.aws_internet_gateway.main
+}
+
+moved {
+  from = aws_subnet.public[0]
+  to   = module.network.aws_subnet.public[0]
+}
+
+moved {
+  from = aws_subnet.public[1]
+  to   = module.network.aws_subnet.public[1]
+}
+
+moved {
+  from = aws_route_table.public
+  to   = module.network.aws_route_table.public
+}
+
+moved {
+  from = aws_route_table_association.public[0]
+  to   = module.network.aws_route_table_association.public[0]
+}
+
+moved {
+  from = aws_route_table_association.public[1]
+  to   = module.network.aws_route_table_association.public[1]
+}
+
+moved {
+  from = aws_security_group.alb
+  to   = module.network.aws_security_group.alb
+}
+
+moved {
+  from = aws_security_group.backend
+  to   = module.network.aws_security_group.backend
+}
+
+moved {
+  from = aws_security_group.postgres
+  to   = module.network.aws_security_group.postgres
+}
+
+moved {
+  from = aws_security_group.mqtt
+  to   = module.network.aws_security_group.mqtt
+}

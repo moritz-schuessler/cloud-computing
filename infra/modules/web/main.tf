@@ -1,5 +1,17 @@
+variable "project_name" {
+  type = string
+}
+
+variable "environment" {
+  type = string
+}
+
+variable "account_id" {
+  type = string
+}
+
 locals {
-  web_bucket_name = "${local.project_name}-${local.environment}-web-${data.aws_caller_identity.current.account_id}"
+  web_bucket_name = "${var.project_name}-${var.environment}-web-${var.account_id}"
 }
 
 resource "aws_s3_bucket" "web" {
@@ -17,7 +29,7 @@ resource "aws_s3_bucket_public_access_block" "web" {
 }
 
 resource "aws_cloudfront_origin_access_control" "web" {
-  name                              = "${local.project_name}-${local.environment}-web-oac"
+  name                              = "${var.project_name}-${var.environment}-web-oac"
   description                       = "OAC for ${local.web_bucket_name}"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
@@ -26,7 +38,7 @@ resource "aws_cloudfront_origin_access_control" "web" {
 
 resource "aws_cloudfront_distribution" "web" {
   enabled             = true
-  comment             = "${local.project_name} ${local.environment} static web"
+  comment             = "${var.project_name} ${var.environment} static web"
   default_root_object = "index.html"
 
   origin {
@@ -66,7 +78,7 @@ resource "aws_cloudfront_distribution" "web" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-web"
+    Name = "${var.project_name}-${var.environment}-web"
   }
 }
 

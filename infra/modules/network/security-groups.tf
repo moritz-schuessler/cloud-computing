@@ -1,5 +1,5 @@
 resource "aws_security_group" "alb" {
-  name        = "${local.project_name}-${local.environment}-alb"
+  name        = "${var.project_name}-${var.environment}-alb"
   description = "ALB ingress from the internet"
   vpc_id      = aws_vpc.main.id
 
@@ -27,12 +27,12 @@ resource "aws_security_group" "alb" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-alb"
+    Name = "${var.project_name}-${var.environment}-alb"
   }
 }
 
 resource "aws_security_group" "backend" {
-  name        = "${local.project_name}-${local.environment}-backend"
+  name        = "${var.project_name}-${var.environment}-backend"
   description = "NestJS API from ALB"
   vpc_id      = aws_vpc.main.id
 
@@ -52,12 +52,12 @@ resource "aws_security_group" "backend" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-backend"
+    Name = "${var.project_name}-${var.environment}-backend"
   }
 }
 
 resource "aws_security_group" "postgres" {
-  name        = "${local.project_name}-${local.environment}-postgres"
+  name        = "${var.project_name}-${var.environment}-postgres"
   description = "Postgres from backend"
   vpc_id      = aws_vpc.main.id
 
@@ -77,12 +77,12 @@ resource "aws_security_group" "postgres" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-postgres"
+    Name = "${var.project_name}-${var.environment}-postgres"
   }
 }
 
 resource "aws_security_group" "mqtt" {
-  name        = "${local.project_name}-${local.environment}-mqtt"
+  name        = "${var.project_name}-${var.environment}-mqtt"
   description = "Mosquitto from backend"
   vpc_id      = aws_vpc.main.id
 
@@ -102,6 +102,6 @@ resource "aws_security_group" "mqtt" {
   }
 
   tags = {
-    Name = "${local.project_name}-${local.environment}-mqtt"
+    Name = "${var.project_name}-${var.environment}-mqtt"
   }
 }
