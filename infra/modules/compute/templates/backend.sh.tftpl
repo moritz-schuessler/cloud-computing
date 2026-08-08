@@ -11,7 +11,7 @@ mkdir -p /opt/backend
 cat > /opt/backend/env <<'EOF'
 PORT=3001
 WEB_URL=${web_url}
-DATABASE_URL=postgres://postgres:${postgres_password_encoded}@${postgres_host}:5432/alarm_monitor
+DATABASE_URL=postgres://postgres:${postgres_password_encoded}@${postgres_host}:5432/alarm_monitor?sslmode=require
 MQTT_BROKER=mqtt://${mqtt_host}:1883
 AUTH_SECRET=${auth_secret}
 EOF
