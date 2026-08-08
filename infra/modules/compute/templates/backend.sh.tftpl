@@ -1,0 +1,93 @@
+#!/bin/bash
+set -euo pipefail
+
+exec > >(tee /var/log/alarm-monitor-bootstrap.log) 2>&1
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /opt/backend
+
+cat > /opt/backend/env <<'EOF'
+PORT=3001
+WEB_URL=${web_url}
+DATABASE_URL=postgres://postgres:${postgres_password_encoded}@${postgres_host}:5432/alarm_monitor
+MQTT_BROKER=mqtt://${mqtt_host}:1883
+AUTH_SECRET=${auth_secret}
+EOF
+chmod 600 /opt/backend/env
+
+cat > /opt/backend/start.sh <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+exec >> /var/log/alarm-monitor-backend.log 2>&1
+echo "=== start $(date -Is) ==="
+
+wait_for_port() {
+  for _ in $(seq 1 60); do
+    if (echo >/dev/tcp/"$1"/"$2") 2>/dev/null; then
+      return 0
+    fi
+    sleep 5
+  done
+  echo "timeout waiting for $1:$2"
+  return 1
+}
+
+wait_for_port "${postgres_host}" 5432
+wait_for_port "${mqtt_host}" 1883
+
+ECR="${account_id}.dkr.ecr.${aws_region}.amazonaws.com"
+IMAGE="$ECR/${ecr_repository}:latest"
+
+aws ecr get-login-password --region "${aws_region}" | docker login --username AWS --password-stdin "$ECR"
+
+pulled=0
+for _ in $(seq 1 30); do
+  if docker pull "$IMAGE"; then
+    pulled=1
+    break
+  fi
+  sleep 10
+done
+if [ "$pulled" -ne 1 ]; then
+  echo "could not pull $IMAGE"
+  exit 1
+fi
+
+docker rm -f backend 2>/dev/null || true
+docker run -d --name backend --restart unless-stopped \
+  --env-file /opt/backend/env \
+  -p 3001:3001 \
+  "$IMAGE" \
+  sh -c "pnpm --filter @alarm-monitor/backend db:push && pnpm --filter @alarm-monitor/backend start:prod"
+
+sleep 20
+docker ps -a
+docker logs backend 2>&1 | tail -50
+SCRIPT
+
+chmod +x /opt/backend/start.sh
+
+cat > /etc/systemd/system/alarm-monitor-backend.service <<'UNIT'
+[Unit]
+Description=Alarm Monitor Backend
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=1800
+Restart=on-failure
+RestartSec=30
+ExecStart=/opt/backend/start.sh
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable alarm-monitor-backend.service
+systemctl start --no-block alarm-monitor-backend.service

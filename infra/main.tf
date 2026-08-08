@@ -32,6 +32,25 @@ module "data" {
   postgres_password          = var.postgres_password
 }
 
+module "compute" {
+  source = "./modules/compute"
+
+  project_name              = local.project_name
+  environment               = local.environment
+  aws_region                = local.aws_region
+  account_id                = data.aws_caller_identity.current.account_id
+  vpc_id                    = module.network.vpc_id
+  subnet_ids                = module.network.public_subnet_ids
+  alb_security_group_id     = module.network.security_group_alb_id
+  backend_security_group_id = module.network.security_group_backend_id
+  app_instance_count        = var.app_instance_count
+  auth_secret               = var.auth_secret
+  postgres_password         = var.postgres_password
+  postgres_host             = module.data.postgres_private_ip
+  mqtt_host                 = module.data.mqtt_private_ip
+  web_url                   = module.web.cloudfront_domain
+}
+
 moved {
   from = aws_s3_bucket.web
   to   = module.web.aws_s3_bucket.web
