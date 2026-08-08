@@ -1,5 +1,5 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import postgres = require('postgres');
 import { fakerDE as faker } from '@faker-js/faker';
 
 import * as schema from 'src/data/shared/schema';
