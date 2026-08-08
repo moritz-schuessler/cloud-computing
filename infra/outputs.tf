@@ -60,6 +60,20 @@ output "mqtt_private_ip" {
   value = module.data.mqtt_private_ip
 }
 
+output "iot_endpoint" {
+  value = module.iot.endpoint
+}
+
+output "iot_scanner_certificate_pem" {
+  value     = module.iot.scanner_certificate_pem
+  sensitive = true
+}
+
+output "iot_scanner_private_key" {
+  value     = module.iot.scanner_private_key
+  sensitive = true
+}
+
 output "alb_dns_name" {
   value = module.compute.alb_dns_name
 }

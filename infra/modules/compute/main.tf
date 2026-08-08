@@ -48,8 +48,22 @@ variable "postgres_host" {
   type = string
 }
 
-variable "mqtt_host" {
+variable "mqtt_endpoint" {
   type = string
+}
+
+variable "mqtt_broker_url" {
+  type = string
+}
+
+variable "mqtt_certificate_pem" {
+  type      = string
+  sensitive = true
+}
+
+variable "mqtt_private_key" {
+  type      = string
+  sensitive = true
 }
 
 variable "web_url" {
@@ -161,7 +175,10 @@ resource "aws_instance" "backend" {
     postgres_password         = var.postgres_password
     postgres_password_encoded = urlencode(var.postgres_password)
     postgres_host             = var.postgres_host
-    mqtt_host                 = var.mqtt_host
+    mqtt_endpoint             = var.mqtt_endpoint
+    mqtt_broker_url           = var.mqtt_broker_url
+    mqtt_certificate_pem      = var.mqtt_certificate_pem
+    mqtt_private_key          = var.mqtt_private_key
     web_url                   = var.web_url
     seed_on_create            = count.index == 0
   })

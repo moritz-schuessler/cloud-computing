@@ -33,6 +33,15 @@ module "data" {
   postgres_password          = var.postgres_password
 }
 
+module "iot" {
+  source = "./modules/iot"
+
+  project_name = local.project_name
+  environment  = local.environment
+  aws_region   = local.aws_region
+  account_id   = data.aws_caller_identity.current.account_id
+}
+
 module "compute" {
   source = "./modules/compute"
 
@@ -48,7 +57,10 @@ module "compute" {
   auth_secret               = var.auth_secret
   postgres_password         = var.postgres_password
   postgres_host             = module.data.postgres_host
-  mqtt_host                 = module.data.mqtt_private_ip
+  mqtt_endpoint             = module.iot.endpoint
+  mqtt_broker_url           = module.iot.broker_url
+  mqtt_certificate_pem      = module.iot.backend_certificate_pem
+  mqtt_private_key          = module.iot.backend_private_key
   web_url                   = module.web.cloudfront_domain
 }
 
