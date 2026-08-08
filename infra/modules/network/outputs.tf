@@ -18,6 +18,3 @@ output "security_group_postgres_id" {
   value = aws_security_group.postgres.id
 }
 
-output "security_group_mqtt_id" {
-  value = aws_security_group.mqtt.id
-}

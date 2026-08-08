@@ -48,17 +48,11 @@ output "security_group_postgres_id" {
   value = module.network.security_group_postgres_id
 }
 
-output "security_group_mqtt_id" {
-  value = module.network.security_group_mqtt_id
-}
 
 output "postgres_host" {
   value = module.data.postgres_host
 }
 
-output "mqtt_private_ip" {
-  value = module.data.mqtt_private_ip
-}
 
 output "iot_endpoint" {
   value = module.iot.endpoint

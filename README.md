@@ -20,8 +20,8 @@ All of the following are created by Terraform in `infra/`.
 | **S3**              | `alarm-monitor-dev-web-<account-id>`                          | Hosts the static frontend export; private, reachable only through CloudFront                      |
 | **CloudFront**      | distribution + Origin Access Control                          | HTTPS entry point. Default behaviour serves S3, an ordered `/api/*` behaviour forwards to the ALB |
 | **VPC**             | VPC, 2 public subnets (2 AZs), Internet Gateway, route tables | Network foundation                                                                                |
-| **Security Groups** | `alb`, `backend`, `postgres`, `mqtt`                          | Least-privilege chaining: internet → ALB → backend → database                                     |
-| **EC2**             | `backend-N`, `mqtt`                                           | Backend runs the container from ECR; Mosquitto instance is the pre-IoT-Core broker                |
+| **Security Groups** | `alb`, `backend`, `postgres`                                  | Least-privilege chaining: internet → ALB → backend → database                                     |
+| **EC2**             | `backend-N`                                                   | Runs the backend container pulled from ECR                                                        |
 | **ELB (ALB)**       | ALB, target group, listener                                   | HTTP :80 → backend :3001, health check `GET /api/stations`, round-robin                           |
 | **ECR**             | `alarm-monitor-dev-backend`                                   | Backend container image                                                                           |
 | **RDS**             | `alarm-monitor-dev-postgres` (PostgreSQL 16, `db.t4g.micro`)  | Managed database, private, TLS enforced                                                           |

@@ -81,27 +81,3 @@ resource "aws_security_group" "postgres" {
   }
 }
 
-resource "aws_security_group" "mqtt" {
-  name        = "${var.project_name}-${var.environment}-mqtt"
-  description = "Mosquitto from backend"
-  vpc_id      = aws_vpc.main.id
-
-  ingress {
-    description     = "MQTT from backend"
-    from_port       = 1883
-    to_port         = 1883
-    protocol        = "tcp"
-    security_groups = [aws_security_group.backend.id]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}-mqtt"
-  }
-}

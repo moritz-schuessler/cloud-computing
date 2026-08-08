@@ -29,7 +29,6 @@ module "data" {
   environment                = local.environment
   subnet_ids                 = module.network.public_subnet_ids
   postgres_security_group_id = module.network.security_group_postgres_id
-  mqtt_security_group_id     = module.network.security_group_mqtt_id
   postgres_password          = var.postgres_password
 }
 
@@ -139,7 +138,3 @@ moved {
   to   = module.network.aws_security_group.postgres
 }
 
-moved {
-  from = aws_security_group.mqtt
-  to   = module.network.aws_security_group.mqtt
-}
