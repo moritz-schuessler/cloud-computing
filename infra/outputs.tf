@@ -51,3 +51,11 @@ output "security_group_postgres_id" {
 output "security_group_mqtt_id" {
   value = module.network.security_group_mqtt_id
 }
+
+output "postgres_private_ip" {
+  value = module.data.postgres_private_ip
+}
+
+output "mqtt_private_ip" {
+  value = module.data.mqtt_private_ip
+}

@@ -21,6 +21,17 @@ module "network" {
   environment  = local.environment
 }
 
+module "data" {
+  source = "./modules/data"
+
+  project_name               = local.project_name
+  environment                = local.environment
+  subnet_id                  = module.network.public_subnet_ids[0]
+  postgres_security_group_id = module.network.security_group_postgres_id
+  mqtt_security_group_id     = module.network.security_group_mqtt_id
+  postgres_password          = var.postgres_password
+}
+
 moved {
   from = aws_s3_bucket.web
   to   = module.web.aws_s3_bucket.web
