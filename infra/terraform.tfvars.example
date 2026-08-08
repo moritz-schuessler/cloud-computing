@@ -1,0 +1,4 @@
+app_instance_count = 1
+
+auth_secret       = "change-me"
+postgres_password = "change-me"

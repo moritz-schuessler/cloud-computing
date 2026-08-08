@@ -16,4 +16,15 @@
 .env.local
 .env.mock
 
-**/local.db
+# Terraform
+**/.terraform/
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/remote-state.hcl
+**/terraform.tfvars
+**/crash.log
+**/crash.*.log
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
