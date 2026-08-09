@@ -247,3 +247,43 @@ Set on backend and scanner alike. When all three are unset, both fall back to a 
 | **MQTT_CERT_FILE** | Path to the device certificate                                             |
 | **MQTT_KEY_FILE**  | Path to the device private key                                             |
 | **MQTT_CLIENT_ID** | Backend only — must be unique per connection; set from the EC2 instance ID |
+
+---
+
+## Changes after 8 Aug 2026
+
+Optional **custom domain** support: a subdomain in Cloudflare can point at the app instead of
+the default `*.cloudfront.net` URL. The same URL keeps working after `terraform destroy` and a
+fresh `apply`, because Terraform manages the DNS record and always targets the current
+CloudFront distribution.
+
+### What was added
+
+- ACM certificate in **us-east-1** (required for CloudFront custom domains)
+- CloudFront alternate domain name + custom TLS certificate
+- Cloudflare CNAME (and ACM validation records) managed by Terraform
+- `web_app_url` output returns the custom HTTPS URL when configured, otherwise the CloudFront URL
+
+Leave the domain variables empty to keep the previous behaviour (CloudFront default domain only).
+
+### Additional IAM permission
+
+Attach before `terraform apply` when using a custom domain:
+
+| Policy                            | Needed for                                         |
+| --------------------------------- | -------------------------------------------------- |
+| `AWSCertificateManagerFullAccess` | Request and validate ACM certificates in us-east-1 |
+
+### Terraform variables
+
+Set in `terraform.tfvars` (all optional — omit or leave empty to disable):
+
+| Variable               | Description                                        |
+| ---------------------- | -------------------------------------------------- |
+| `web_domain`           | Public hostname for the app (FQDN)                 |
+| `cloudflare_zone_id`   | Zone ID from the Cloudflare dashboard              |
+| `cloudflare_zone_name` | Root zone name (e.g. `example.com`)                |
+| `cloudflare_api_token` | API token with **Zone → DNS → Edit** for that zone |
+
+If a CNAME for the same hostname already exists in Cloudflare, delete it or
+`terraform import` it before the first apply — otherwise Terraform reports a duplicate record.
