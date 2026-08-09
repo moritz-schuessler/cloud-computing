@@ -19,7 +19,12 @@ output "web_bucket_name" {
 }
 
 output "web_cloudfront_domain" {
-  description = "CloudFront URL for the static frontend"
+  description = "HTTPS URL for the app (custom domain when configured, otherwise CloudFront)"
+  value       = module.web.cloudfront_domain
+}
+
+output "web_app_url" {
+  description = "Same as web_cloudfront_domain"
   value       = module.web.cloudfront_domain
 }
 

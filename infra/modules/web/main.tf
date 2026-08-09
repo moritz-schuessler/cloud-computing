@@ -14,8 +14,19 @@ variable "alb_domain_name" {
   type = string
 }
 
+variable "web_domain" {
+  type    = string
+  default = ""
+}
+
+variable "acm_certificate_arn" {
+  type    = string
+  default = ""
+}
+
 locals {
-  web_bucket_name = "${var.project_name}-${var.environment}-web-${var.account_id}"
+  web_bucket_name       = "${var.project_name}-${var.environment}-web-${var.account_id}"
+  custom_domain_enabled = var.web_domain != "" && var.acm_certificate_arn != ""
 }
 
 resource "aws_s3_bucket" "web" {
@@ -44,6 +55,7 @@ resource "aws_cloudfront_distribution" "web" {
   enabled             = true
   comment             = "${var.project_name} ${var.environment} static web"
   default_root_object = "index.html"
+  aliases             = local.custom_domain_enabled ? [var.web_domain] : []
 
   origin {
     domain_name              = aws_s3_bucket.web.bucket_regional_domain_name
@@ -111,8 +123,20 @@ resource "aws_cloudfront_distribution" "web" {
     }
   }
 
-  viewer_certificate {
-    cloudfront_default_certificate = true
+  dynamic "viewer_certificate" {
+    for_each = local.custom_domain_enabled ? [1] : []
+    content {
+      acm_certificate_arn      = var.acm_certificate_arn
+      ssl_support_method       = "sni-only"
+      minimum_protocol_version = "TLSv1.2_2021"
+    }
+  }
+
+  dynamic "viewer_certificate" {
+    for_each = local.custom_domain_enabled ? [] : [1]
+    content {
+      cloudfront_default_certificate = true
+    }
   }
 
   tags = {

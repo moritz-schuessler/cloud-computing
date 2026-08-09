@@ -2,3 +2,9 @@ app_instance_count = 1
 
 auth_secret       = "change-me"
 postgres_password = "change-me"
+
+# Optional custom domain (requires Cloudflare DNS + API token)
+# web_domain             = "example.dev"
+# cloudflare_zone_id     = "your-zone-id"
+# cloudflare_zone_name   = "example.dev"
+# cloudflare_api_token   = "your-api-token"
