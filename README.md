@@ -103,8 +103,8 @@ The image must be built for `linux/amd64` even on an Apple-Silicon machine:
 cd ..
 ECR=$(terraform -chdir=infra output -raw ecr_repository_url)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${ECR%%/*}"
-docker build --platform linux/amd64 -f apps/backend/Dockerfile -t "$ECR:latest" .
-docker push "$ECR:latest"
+docker build --platform linux/amd64 -f apps/backend/Dockerfile -t "${ECR}:latest" .
+docker push "${ECR}:latest"
 ```
 
 ### 4. Roll the backend onto the new image
