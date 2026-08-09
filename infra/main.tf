@@ -2,17 +2,35 @@ locals {
   aws_region   = "eu-central-1"
   project_name = "alarm-monitor"
   environment  = "dev"
+
+  custom_domain_enabled  = var.web_domain != "" && var.cloudflare_zone_id != "" && var.cloudflare_zone_name != ""
+  cloudflare_record_name = local.custom_domain_enabled ? element(split(".", var.web_domain), 0) : ""
 }
 
 data "aws_caller_identity" "current" {}
 
+module "dns" {
+  count  = local.custom_domain_enabled ? 1 : 0
+  source = "./modules/dns"
+
+  domain_name          = var.web_domain
+  cloudflare_zone_id   = var.cloudflare_zone_id
+  cloudflare_zone_name = var.cloudflare_zone_name
+
+  providers = {
+    aws.us_east_1 = aws.us_east_1
+  }
+}
+
 module "web" {
   source = "./modules/web"
 
-  project_name    = local.project_name
-  environment     = local.environment
-  account_id      = data.aws_caller_identity.current.account_id
-  alb_domain_name = module.compute.alb_dns_name
+  project_name        = local.project_name
+  environment         = local.environment
+  account_id          = data.aws_caller_identity.current.account_id
+  alb_domain_name     = module.compute.alb_dns_name
+  web_domain          = var.web_domain
+  acm_certificate_arn = local.custom_domain_enabled ? module.dns[0].certificate_arn : ""
 }
 
 module "network" {
