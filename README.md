@@ -9,7 +9,7 @@ application was adapted to run as a scalable cloud application on AWS**, provisi
 with Terraform: the database moved from SQLite to managed Postgres, the MQTT broker moved to
 AWS IoT Core, the frontend became a static export behind
 CloudFront, and the backend runs on EC2 instances behind an Application Load Balancer whose
-instance count is a single Terraform variable. |
+instance count is a single Terraform variable.
 
 ## AWS services
 
@@ -18,6 +18,7 @@ All of the following are created by Terraform in `infra/`.
 | Service             | Resource                                                      | Role                                                                                              |
 | ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **S3**              | `alarm-monitor-dev-web-<account-id>`                          | Hosts the static frontend export; private, reachable only through CloudFront                      |
+| **S3**              | `alarm-monitor-tfstate-<account-id>`                          | Terraform remote state (bootstrap stack; versioning, encryption, S3 lockfile)                     |
 | **CloudFront**      | distribution + Origin Access Control                          | HTTPS entry point. Default behaviour serves S3, an ordered `/api/*` behaviour forwards to the ALB |
 | **VPC**             | VPC, 2 public subnets (2 AZs), Internet Gateway, route tables | Network foundation                                                                                |
 | **Security Groups** | `alb`, `backend`, `postgres`                                  | Least-privilege chaining: internet → ALB → backend → database                                     |
@@ -46,7 +47,7 @@ avoids mixed-content blocking and makes the `Secure` session cookie work.
 
 ### Prerequisites
 
-- Terraform ≥ 1.5, AWS CLI v2, Docker, pnpm
+- Terraform ≥ 1.10, AWS CLI v2, Docker, pnpm
 - An AWS account and an IAM user with the permissions listed below
 
 ### Required IAM permissions
@@ -54,19 +55,45 @@ avoids mixed-content blocking and makes the `Secure` session cookie work.
 Terraform fails **mid-apply** on a missing permission, which can leave resources
 half-destroyed. Attach everything up front:
 
-| Policy                                 | Needed for                                         |
-| -------------------------------------- | -------------------------------------------------- |
-| `AmazonEC2FullAccess`                  | EC2 instances, VPC-adjacent resources              |
-| `AmazonVPCFullAccess`                  | VPC, subnets, gateways, security groups            |
-| `AmazonS3FullAccess`                   | Frontend bucket                                    |
-| `CloudFrontFullAccess`                 | Distribution and OAC                               |
-| `ElasticLoadBalancingFullAccess`       | ALB, target group, listener                        |
-| `AmazonEC2ContainerRegistryFullAccess` | ECR repository, image push                         |
-| `AmazonRDSFullAccess`                  | RDS instance and subnet group                      |
-| `AWSIoTFullAccess`                     | IoT things, certificates, policies                 |
-| `IAMFullAccess`                        | Creates the EC2 instance role and instance profile |
+| Policy                                 | Needed for                                          |
+| -------------------------------------- | --------------------------------------------------- |
+| `AmazonEC2FullAccess`                  | EC2 instances, VPC-adjacent resources               |
+| `AmazonVPCFullAccess`                  | VPC, subnets, gateways, security groups             |
+| `AmazonS3FullAccess`                   | Frontend bucket, Terraform state bucket (bootstrap) |
+| `CloudFrontFullAccess`                 | Distribution and OAC                                |
+| `ElasticLoadBalancingFullAccess`       | ALB, target group, listener                         |
+| `AmazonEC2ContainerRegistryFullAccess` | ECR repository, image push                          |
+| `AmazonRDSFullAccess`                  | RDS instance and subnet group                       |
+| `AWSIoTFullAccess`                     | IoT things, certificates, policies                  |
+| `IAMFullAccess`                        | Creates the EC2 instance role and instance profile  |
 
-### 1. Configure
+### 1. Bootstrap remote state (one-time)
+
+Terraform state lives in S3 instead of a local `terraform.tfstate`. The bootstrap stack
+(`infra/bootstrap/`, local state only) creates the state bucket; locking uses an S3 lockfile
+(`use_lockfile = true`).
+
+```bash
+cd infra/bootstrap
+terraform init && terraform apply
+
+cd ..
+cp remote-state.hcl.example remote-state.hcl
+# Replace ACCOUNT_ID in remote-state.hcl with your AWS account ID
+
+terraform init -backend-config=remote-state.hcl
+```
+
+If Terraform asks to migrate or reconfigure the backend:
+
+| Situation                                    | Command                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| First time, local `terraform.tfstate` exists | `terraform init -migrate-state -backend-config=remote-state.hcl` |
+| Backend settings changed, same bucket/key    | `terraform init -reconfigure -backend-config=remote-state.hcl`   |
+
+`remote-state.hcl` is gitignored.
+
+### 2. Configure
 
 ```bash
 cd infra
@@ -85,17 +112,16 @@ export AWS_PROFILE=<your-profile>
 export AWS_REGION=eu-central-1
 ```
 
-### 2. First apply
+### 3. First apply
 
 ```bash
-terraform init
 terraform apply
 ```
 
 The first apply creates everything including the (still empty) ECR repository. The backend
 instance will come up unhealthy at this point — there is no image yet.
 
-### 3. Build and push the backend image
+### 4. Build and push the backend image
 
 The image must be built for `linux/amd64` even on an Apple-Silicon machine:
 
@@ -107,7 +133,7 @@ docker build --platform linux/amd64 -f apps/backend/Dockerfile -t "${ECR}:latest
 docker push "${ECR}:latest"
 ```
 
-### 4. Roll the backend onto the new image
+### 5. Roll the backend onto the new image
 
 `user_data` only runs on **first** boot, and a reboot does not re-run it. Terraform replaces
 the instance automatically when `user_data` changes, but a new image alone is not a Terraform
@@ -120,7 +146,7 @@ terraform -chdir=infra apply -replace='module.compute.aws_instance.backend[0]'
 On boot the instance pulls the image, runs `db:push` to create the schema, starts the API, and
 seeds the database once (see _Seeding_ below). Give it ~3–4 minutes.
 
-### 5. Deploy the frontend
+### 6. Deploy the frontend
 
 ```bash
 pnpm --filter @alarm-monitor/web build
@@ -130,7 +156,7 @@ aws cloudfront create-invalidation \
   --paths '/*'
 ```
 
-### 6. Verify
+### 7. Verify
 
 ```bash
 # ALB target should be "healthy"
@@ -263,6 +289,7 @@ CloudFront distribution.
 - CloudFront alternate domain name + custom TLS certificate
 - Cloudflare CNAME (and ACM validation records) managed by Terraform
 - `web_app_url` output returns the custom HTTPS URL when configured, otherwise the CloudFront URL
+- Terraform remote state in S3
 
 Leave the domain variables empty to keep the previous behaviour (CloudFront default domain only).
 
