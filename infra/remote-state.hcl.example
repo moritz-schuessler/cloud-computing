@@ -1,0 +1,5 @@
+bucket         = "alarm-monitor-tfstate-ACCOUNT_ID"
+key            = "alarm-monitor/dev/terraform.tfstate"
+region         = "eu-central-1"
+encrypt        = true
+use_lockfile   = true
